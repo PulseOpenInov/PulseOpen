@@ -1,0 +1,44 @@
+name: Deploy Flutter Web to Netlify
+
+# Le pipeline se déclenche à chaque push sur la branche 'main'
+on:
+  push:
+    branches:
+      - main # Modifiez par 'master' si c'est le nom de votre branche principale
+
+jobs:
+  build_and_deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Récupère votre code depuis GitHub
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Installe l'environnement Flutter sur le serveur
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.6'
+          channel: 'stable'
+
+      # 3. Télécharge les dépendances (équivalent de npm install)
+      - name: Install dependencies
+        run: flutter pub get
+
+      # 4. Compile l'application pour le Web
+      - name: Build Flutter Web
+        run: flutter build web --release
+
+      # 5. Déploie le dossier généré (build/web) sur Netlify
+      - name: Deploy to Netlify
+        uses: nwtgck/actions-netlify@v3.0
+        with:
+          publish-dir: './build/web'
+          production-branch: main
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          deploy-message: "Déploiement auto via GitHub Actions"
+          enable-commit-comment: true
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}

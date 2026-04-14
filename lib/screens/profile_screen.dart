@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../services/profile_service.dart';
@@ -125,9 +124,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
       setState(() => _isUploadingPhoto = true);
 
+      final bytes = await picked.readAsBytes();
       final url = await _storageService.uploadProfilePhoto(
         _userId!,
-        File(picked.path),
+        bytes,
       );
 
       await _profileService.createOrUpdateProfile(
